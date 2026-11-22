@@ -1,5 +1,6 @@
 import pygame as pg
 from player_class import Player, Bullet
+from enemy_class import Grunt
 
 
 pg.init()
@@ -34,6 +35,7 @@ for x in range(0, WIDTH, TILE): # draw floor tiles across the screen
 
 
 player = Player(600, 800)
+grunt = Grunt(1650, 850)
 bullets = [] # List to store all bullets in the game
 
 
@@ -53,6 +55,12 @@ while running:
 
     for bullet in bullets: # iterate through all bullets
         bullet.shoot() # move bullet in given direction
+        if bullet.rect.colliderect(grunt):
+            damage_to_enemy = bullet.damage_enemy(bullet.damage, grunt.health)
+            grunt.health -= damage_to_enemy
+            bullets.remove(bullet)
+
+        
         if bullet.rect.x < 0 or bullet.rect.x > WIDTH:
             bullets.remove(bullet) # remove bullet if it goes off screen
 
@@ -68,9 +76,17 @@ while running:
     if player.health > 0:
         pg.draw.rect(screen, "green", (10, 20, int(player.health / player.MAX_HEALTH * 100), 20)) # Draw green health bar proportional to players health
     pg.draw.rect(screen, "white", (10, 20, 100, 20), 2) # Draw a white border around health bar
+
+
+    # grunt health bar
+    pg.draw.rect(screen, "red", (grunt.rect.x, grunt.rect.y - 30, 100, 10))
+
+    if grunt.health > 0:
+        pg.draw.rect(screen, "green", (grunt.rect.x, grunt.rect.y - 30, int(grunt.health / grunt.MAX_HEALTH * 100), 10))
     # Health bar end
 
     player.move(GROUND_Y)
+    grunt.update(player.rect)
 
     if player.direction == "right":
         screen.blit(player.image, (player.rect.x, player.rect.y))
@@ -82,6 +98,12 @@ while running:
             screen.blit(bullet.image, bullet.rect)
         else:
             screen.blit(bullet.flipped_image, bullet.rect)
+
+
+    if grunt.direction == 1:
+        screen.blit(grunt.image, grunt.rect)
+    else:
+        screen.blit(grunt.flipped_image, grunt.rect)
         
     #update display
     pg.display.flip()

@@ -16,6 +16,8 @@ class Player:
         self.on_ground = False
         self.y_velocity = 0 
         self.direction = "right"
+
+    
     FEET_GAP = 6 # class constant; distance between player feet and ground. If different image is used, value may need to be changed.
     # Move player function
     def move(self, ground_y):
@@ -60,6 +62,9 @@ class Bullet:
         self.rect = self.image.get_rect(topleft=(x,y)) # create bullet rectangle at specified position
         self.direction = direction
         self.speed = 8
+        self.damage = 5
+
+    
 
     def shoot(self):
         if self.direction == "right":
@@ -67,6 +72,10 @@ class Bullet:
         else:
             self.rect.x -= self.speed
     
+    def damage_enemy(self, damage, enemy_health):
+        damage = self.damage
+        enemy_health -= damage 
+        return damage
 
 
 
