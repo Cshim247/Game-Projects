@@ -8,15 +8,17 @@ def load(file, name):  # Load and scale image from specified file and name
     img = pg.image.load(f"{file}/{name}.png").convert_alpha() # load image
     return pg.transform.scale(img, (img.get_width() * SCALE, img.get_height() * SCALE)) # scale image
 
-class Grunt:
+class Grunt(pg.sprite.Sprite):
     MAX_HEALTH = 100
     SPEED = 2
     def __init__(self, x, y):
+        super().__init__()
+        self.health = 100
         self.image = load("enemies", "enemy_grunt" )
         self.flipped_image = pg.transform.flip(self.image, True, False)
         self.home_x = x
         self.rect = self.image.get_rect(topleft=(x, y))
-        self.health = 100
+        
         self.is_alive = True
         self.damage = 5
         self.detection_radius = 300
@@ -26,6 +28,9 @@ class Grunt:
 
     def update(self, player_rect):
         # patrol mode
+        if self.health <= 0:
+            self.kill()
+            return
         distance_to_player = player_rect.centerx - self.rect.centerx  # calculate distance to player
         if abs(distance_to_player) > self.detection_radius:  # if player is outside detection radius
             offset = self.rect.x - self.home_x          # calculate distance from home position

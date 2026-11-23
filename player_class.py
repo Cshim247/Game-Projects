@@ -62,7 +62,7 @@ class Bullet:
         self.rect = self.image.get_rect(topleft=(x,y)) # create bullet rectangle at specified position
         self.direction = direction
         self.speed = 8
-        self.damage = 5
+        self.damage = 15
 
     
 
