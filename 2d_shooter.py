@@ -10,6 +10,7 @@ HEIGHT = 1080
 SCALE = 3       # image scale factor
 TILE = 16 * SCALE       # tile size
 GROUND_Y = HEIGHT - 3 * TILE      # ground level
+BLEND = pg.BLEND_RGB_ADD
 
 particle_group = pg.sprite.Group()
 screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -41,6 +42,7 @@ enemy_group.add(grunt)
 bullets = [] # List to store all bullets in the game
 
 
+
 running = True
 while running:
     # Check for events such as closing the game window.
@@ -53,21 +55,25 @@ while running:
             bullets.append(bullet)  # add bullet to list of bullets
 
     player.rect.clamp_ip(screen.get_rect())
+    enemy_group.update(player.rect)
+
+    
+    # fix this mess
     
     
     for bullet in bullets: # iterate through all bullets
         bullet.shoot() # move bullet in given direction
         for enemy in enemy_group:
             if bullet.rect.colliderect(enemy.rect):
-                damage_to_enemy = bullet.damage_enemy(bullet.damage, enemy.health)
-                enemy.health -= damage_to_enemy
+                enemy.hit = True
+                damage_to_enemy = bullet.damage_enemy(bullet.damage, enemy.health) # calculate damage to enemy
+                enemy.health -= damage_to_enemy # subtract damage from the enemys health
                 bullets.remove(bullet)
-                break
-    
+                break # stops checking for collisions with different enemies once collision is detected and the bullet is removed.
 
-        
         if bullet.rect.x < 0 or bullet.rect.x > WIDTH:
             bullets.remove(bullet) # remove bullet if it goes off screen
+
     
 
 
@@ -86,16 +92,17 @@ while running:
 
 
 
-    enemy_group.update(player.rect)
+  
 
-    for enemy in enemy_group:
-        pg.draw.rect(screen, "red", (enemy.rect.x, enemy.rect.y - 30, 100, 10))
-        pg.draw.rect(screen, "green", (enemy.rect.x, enemy.rect.y - 30, int(enemy.health / enemy.MAX_HEALTH * 100), 10))
+    for enemy in enemy_group:  #dd iterate through all enemies in the group
+        pg.draw.rect(screen, "red", (enemy.rect.x, enemy.rect.y - 30, 100, 10)) # draw red rectangles as placeholder UI for health bars
+        pg.draw.rect(screen, "green", (enemy.rect.x, enemy.rect.y - 30, int(enemy.health / enemy.MAX_HEALTH * 100), 10)) # draw green health bar thats proportional to the enemys health
         pg.draw.rect(screen, "white", (enemy.rect.x, enemy.rect.y - 30, 100, 10), 2) # Draw a white border around health bar
         if enemy.direction == 1:
             screen.blit(enemy.image, (enemy.rect.x, enemy.rect.y))
-        else:
+        elif enemy.direction != 1:
             screen.blit(enemy.flipped_image, (enemy.rect.x, enemy.rect.y))
+
 
 
     # Health bar end
